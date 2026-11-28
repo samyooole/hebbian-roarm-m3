@@ -2,9 +2,9 @@
 
 Hardware driver for the Waveshare RoArm-M3, for use with RUA.
 
-Status: protocol and I/O worker. The transport, configuration, JSON codec,
-driver handle and latest-state cache exist. The torque safety sequence, RUA
-adapter and bench work are next.
+Status: safety sequence. The transport, configuration, JSON codec, driver
+handle, latest-state cache, preflight, enable and release checks exist. The RUA
+adapter, station integration and bench work are next.
 
 - [Driver design](docs/design.md)
 - [Hardware contract](docs/hardware-contract.md)

@@ -15,7 +15,7 @@ mod worker;
 
 pub use config::{ARM_JOINT_NAMES, DEFAULT_BAUD_RATE, GripperMapping, JointMapping, RoArmM3Config};
 pub use driver::RoArmM3;
-pub use error::{ConfigError, Error, ProtocolError, TransportError, WorkerError};
+pub use error::{ConfigError, Error, ProtocolError, SafetyError, TransportError, WorkerError};
 pub use protocol::{
     AckResponse, FEEDBACK_REQUEST, FEEDBACK_RESPONSE, FeedbackRequest, FeedbackResponse,
     GRIPPER_COMMAND, GripperGoal, JOINT_COMMAND, JointGoal, Request, Response, TORQUE_COMMAND,

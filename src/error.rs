@@ -9,7 +9,7 @@ pub enum ConfigError {
     EmptyPort,
     #[error("the baud rate must be positive")]
     ZeroBaudRate,
-    #[error("read, write and state-age timeouts must be positive")]
+    #[error("read, write, state-age and torque-confirm timeouts must be positive")]
     ZeroTimeout,
     #[error("the arm needs {expected} joint mappings, not {actual}")]
     JointCount { expected: usize, actual: usize },
@@ -96,6 +96,40 @@ pub enum WorkerError {
     Spawn(std::io::Error),
 }
 
+/// The enable, release or preflight sequence cannot prove a safe state.
+#[derive(Debug, thiserror::Error)]
+pub enum SafetyError {
+    #[error(transparent)]
+    Worker(#[from] WorkerError),
+    #[error("the arm already has torque on before enable")]
+    TorqueAlreadyOn,
+    #[error("voltage {voltage_volts} V is outside {minimum_volts}..{maximum_volts} V")]
+    VoltageOutOfRange {
+        voltage_volts: f64,
+        minimum_volts: f64,
+        maximum_volts: f64,
+    },
+    #[error("the arm did not confirm torque {enabled} within {timeout:?}")]
+    TorqueNotConfirmed { enabled: bool, timeout: Duration },
+    #[error("the arm moved {drift_radians} rad during enable; the limit is {limit_radians} rad")]
+    Drift {
+        drift_radians: f64,
+        limit_radians: f64,
+    },
+    #[error(
+        "the arm moved {drift_radians} rad during enable and the release failed: {release_error}"
+    )]
+    DriftWithReleaseFailure {
+        drift_radians: f64,
+        limit_radians: f64,
+        release_error: String,
+    },
+    #[error("the arm did not confirm release; it may still be powered: {0}")]
+    ReleaseNotConfirmed(String),
+    #[error("the enable drift limit must be positive and finite")]
+    InvalidDriftLimit,
+}
+
 /// A crate-level error.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -107,4 +141,6 @@ pub enum Error {
     Transport(#[from] TransportError),
     #[error(transparent)]
     Worker(#[from] WorkerError),
+    #[error(transparent)]
+    Safety(#[from] SafetyError),
 }

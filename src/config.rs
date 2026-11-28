@@ -96,6 +96,8 @@ pub struct RoArmM3Config {
     pub write_timeout: Duration,
     /// Oldest state the controller may act on.
     pub maximum_state_age: Duration,
+    /// Time allowed for the arm to confirm a torque change.
+    pub torque_confirm_timeout: Duration,
     /// Five arm joints in `ARM_JOINT_NAMES` order.
     pub joints: Vec<JointMapping>,
     pub gripper: GripperMapping,
@@ -114,6 +116,7 @@ impl RoArmM3Config {
             read_timeout: Duration::from_millis(250),
             write_timeout: Duration::from_millis(100),
             maximum_state_age: Duration::from_millis(100),
+            torque_confirm_timeout: Duration::from_secs(1),
             joints: vec![JointMapping::default(); ARM_JOINT_NAMES.len()],
             gripper: GripperMapping::default(),
             min_voltage_volts: 10.0,
@@ -135,6 +138,7 @@ impl RoArmM3Config {
             self.read_timeout,
             self.write_timeout,
             self.maximum_state_age,
+            self.torque_confirm_timeout,
         ]
         .iter()
         .any(Duration::is_zero)
