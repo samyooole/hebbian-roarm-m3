@@ -2,9 +2,10 @@
 
 Hardware driver for the Waveshare RoArm-M3, for use with RUA.
 
-Status: safety sequence. The transport, configuration, JSON codec, driver
-handle, latest-state cache, preflight, enable and release checks exist. The RUA
-adapter, station integration and bench work are next.
+Status: RUA integration. The transport, configuration, JSON codec, driver
+handle, latest-state cache, preflight, enable and release checks exist. RUA has
+a tagged driver configuration, a `Plant` adapter, a `GuardedArm` adapter and
+station setup. Bench calibration is next.
 
 - [Driver design](docs/design.md)
 - [Hardware contract](docs/hardware-contract.md)
