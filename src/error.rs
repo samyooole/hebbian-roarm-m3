@@ -1,5 +1,7 @@
 //! Error types shared by the crate.
 
+use std::time::Duration;
+
 /// The arm configuration cannot describe a usable hardware connection.
 #[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
@@ -25,6 +27,31 @@ pub enum ConfigError {
     EmptyVoltageRange,
 }
 
+/// A JSON request or reply does not match the protocol.
+#[derive(Debug, thiserror::Error)]
+pub enum ProtocolError {
+    #[error("invalid JSON: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("the reply has no T field")]
+    MissingCommand,
+    #[error("the command type {0} does not fit in 16 bits")]
+    InvalidCommand(u64),
+    #[error("expected command {expected}, got {actual}")]
+    UnexpectedCommand { expected: u16, actual: u16 },
+    #[error("{field} is not finite")]
+    NonFinite { field: &'static str },
+    #[error("{joint} torque switch is {value}; use 0 or 1")]
+    InvalidTorqueSwitch { joint: &'static str, value: u8 },
+    #[error("voltage {0} is not positive")]
+    InvalidVoltage(f64),
+    #[error("speed must be finite and nonnegative")]
+    InvalidSpeed,
+    #[error("acceleration {0} is outside 0..=254")]
+    InvalidAcceleration(u8),
+    #[error("torque command {0} is not 0 or 1")]
+    InvalidTorqueCommand(u8),
+}
+
 /// The serial transport failed or a reply did not arrive.
 #[derive(Debug, thiserror::Error)]
 pub enum TransportError {
@@ -44,11 +71,40 @@ pub enum TransportError {
     Closed,
 }
 
+/// The I/O worker or the state cache cannot serve the request.
+#[derive(Debug, thiserror::Error)]
+pub enum WorkerError {
+    #[error(transparent)]
+    Protocol(#[from] ProtocolError),
+    #[error(transparent)]
+    Transport(#[from] TransportError),
+    #[error("the worker stopped")]
+    Stopped,
+    #[error("a newer goal replaced this one")]
+    Superseded,
+    #[error("the worker did not take the goal in time")]
+    CommandTimeout,
+    #[error("no state has arrived yet")]
+    NoState,
+    #[error("the latest state is {age:?} old")]
+    StaleState { age: Duration },
+    #[error("the last request failed: {0}")]
+    Communication(String),
+    #[error("expected feedback, got acknowledgement {0}")]
+    UnexpectedAck(u16),
+    #[error("could not start the I/O worker: {0}")]
+    Spawn(std::io::Error),
+}
+
 /// A crate-level error.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error(transparent)]
     Config(#[from] ConfigError),
     #[error(transparent)]
+    Protocol(#[from] ProtocolError),
+    #[error(transparent)]
     Transport(#[from] TransportError),
+    #[error(transparent)]
+    Worker(#[from] WorkerError),
 }

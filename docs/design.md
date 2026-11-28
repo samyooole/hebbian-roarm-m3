@@ -1,8 +1,9 @@
 # RoArm-M3 driver design for RUA
 
-Status: crate skeleton. The transport, configuration and error types exist.
-The JSON protocol, driver and RUA adapter are next. The bench step is the first
-step that needs the physical arm. See [the hardware contract](hardware-contract.md).
+Status: protocol and I/O worker. The transport, configuration, JSON codec,
+driver handle and latest-state cache exist. The torque safety sequence, RUA
+adapter and bench work are next. The bench step is the first step that needs the
+physical arm. See [the hardware contract](hardware-contract.md).
 
 ## Purpose
 
